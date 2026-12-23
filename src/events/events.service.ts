@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PaginationType } from '../common/types/pagination.type.js';
-import { Event, Ticket } from '../generated/prisma/client.js';
+import { Event, Ticket, Prisma } from '../generated/prisma/client.js';
 import { FindAllEventsQueryDto } from './dto/find-all-events-query.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 
@@ -11,22 +11,28 @@ export class EventsService {
 
   async findAll(query: FindAllEventsQueryDto): Promise<PaginationType<Event>> {
     const { page = 1, limit = 10, search, city } = query;
+    const filters: Prisma.EventWhereInput[] = [];
+    if (search) {
+      filters.push(
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      );
+    }
+    if (city) {
+      filters.push({ location: { contains: city, mode: 'insensitive' } });
+    }
+    const where: Prisma.EventWhereInput = filters.length ? { OR: filters } : {};
+
     const [events, totalItems] = await Promise.all([
       this.prisma.event.findMany({
         skip: (page - 1) * limit,
         take: limit,
-        where: {
-          OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { description: { contains: search, mode: 'insensitive' } },
-            { location: { contains: city, mode: 'insensitive' } },
-          ],
-        },
+        where,
         orderBy: {
           date: 'desc',
         },
       }),
-      this.prisma.event.count(),
+      this.prisma.event.count({ where }),
     ]);
     return {
       data: events,
