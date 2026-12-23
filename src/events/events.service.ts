@@ -10,7 +10,7 @@ export class EventsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: FindAllEventsQueryDto): Promise<PaginationType<Event>> {
-    const { page = 1, limit = 10, search, city } = query;
+    const { page = 1, limit = 10, search, city, withDetails = false } = query;
     const filters: Prisma.EventWhereInput[] = [];
     if (search) {
       filters.push(
@@ -31,6 +31,10 @@ export class EventsService {
         orderBy: {
           date: 'desc',
         },
+        include: {
+          organizer: withDetails,
+          tickets: withDetails,
+        },
       }),
       this.prisma.event.count({ where }),
     ]);
@@ -48,6 +52,10 @@ export class EventsService {
   async findOne(id: string): Promise<Event> {
     const event = await this.prisma.event.findUnique({
       where: { id },
+      include: {
+        organizer: true,
+        tickets: true,
+      },
     });
     if (!event) {
       throw new NotFoundException('Event not found');

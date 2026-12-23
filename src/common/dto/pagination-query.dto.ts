@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, Max } from 'class-validator';
 
 export class PaginationQueryDto {
   @IsInt()
@@ -9,5 +9,6 @@ export class PaginationQueryDto {
   @IsInt()
   @IsOptional()
   @IsNotEmpty()
+  @Max(100)
   limit?: number;
 }

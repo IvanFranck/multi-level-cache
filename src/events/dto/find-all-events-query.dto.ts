@@ -1,5 +1,5 @@
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class FindAllEventsQueryDto extends PaginationQueryDto {
   @IsString()
@@ -11,4 +11,9 @@ export class FindAllEventsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsNotEmpty()
   city?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @IsNotEmpty()
+  withDetails?: boolean;
 }
